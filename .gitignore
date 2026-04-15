@@ -1,0 +1,34 @@
+# Scraper outputs (keep the folder, ignore contents)
+scraper/data/
+scraper/books.json
+scraper/*.py
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# Data files
+*.json
+*.csv
+*.joblib
+*.pkl
+*.parquet
+*.db
+*.sqlite
+
+# Weaviate embedded data
+ingestion/.weaviate_data/
+
+# OS
+.DS_Store

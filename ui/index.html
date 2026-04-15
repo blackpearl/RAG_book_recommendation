@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unleash The You — Book Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Variables ─────────────────────────────────────────── */
+    :root {
+      --cream:      #f5f0e8;
+      --cream-dark: #ede5d0;
+      --ink:        #1c1814;
+      --ink-light:  #4a3f35;
+      --amber:      #c17f3a;
+      --amber-pale: #f0dfc0;
+      --rust:       #9b3a2a;
+      --sage:       #5a6e58;
+      --paper:      #faf7f2;
+      --shadow:     rgba(28, 24, 20, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(193,127,58,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 100%, rgba(90,110,88,0.07) 0%, transparent 60%);
+    }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    header {
+      padding: 2.5rem 3rem 1.5rem;
+      border-bottom: 1px solid var(--cream-dark);
+      display: flex;
+      align-items: flex-end;
+      gap: 1.5rem;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .logo-mark {
+      width: 48px;
+      height: 48px;
+      background: var(--ink);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-mark svg { width: 28px; height: 28px; fill: var(--amber); }
+
+    .header-text h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .header-text p {
+      font-size: 0.8rem;
+      color: var(--ink-light);
+      font-style: italic;
+      margin-top: 0.25rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────── */
+    .app {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 0;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 3rem 3rem;
+      animation: fadeUp 0.7s ease 0.1s both;
+    }
+
+    /* ── Chat area ──────────────────────────────────────────── */
+    .chat-panel {
+      padding-right: 2.5rem;
+      border-right: 1px solid var(--cream-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .chat-messages {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-height: 420px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--cream-dark) transparent;
+    }
+
+    .message {
+      display: flex;
+      gap: 0.75rem;
+      animation: slideIn 0.35s ease both;
+    }
+
+    .message.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .avatar.bot {
+      background: var(--ink);
+      color: var(--amber);
+      font-family: 'Playfair Display', serif;
+    }
+
+    .avatar.user-avatar {
+      background: var(--amber);
+      color: var(--ink);
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 0.875rem 1.125rem;
+      border-radius: 2px;
+      line-height: 1.65;
+      font-size: 0.9rem;
+    }
+
+    .message.bot .bubble {
+      background: var(--paper);
+      border: 1px solid var(--cream-dark);
+      border-left: 3px solid var(--amber);
+      color: var(--ink);
+    }
+
+    .message.user .bubble {
+      background: var(--ink);
+      color: var(--cream);
+      text-align: right;
+    }
+
+    .message.error .bubble {
+      border-left-color: var(--rust);
+      background: #fdf4f2;
+    }
+
+    /* ── Typing indicator ───────────────────────────────────── */
+    .typing {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0.75rem 1rem;
+      background: var(--paper);
+      border: 1px solid var(--cream-dark);
+      border-left: 3px solid var(--amber);
+      width: fit-content;
+    }
+
+    .typing span {
+      width: 6px;
+      height: 6px;
+      background: var(--amber);
+      border-radius: 50%;
+      animation: bounce 1.2s ease infinite;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* ── Input area ─────────────────────────────────────────── */
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+
+    .input-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: var(--paper);
+      border: 1px solid var(--cream-dark);
+      border-radius: 2px;
+      font-family: 'Lora', serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+      min-height: 52px;
+      max-height: 140px;
+      line-height: 1.5;
+    }
+
+    textarea:focus { border-color: var(--amber); }
+    textarea::placeholder { color: var(--ink-light); font-style: italic; }
+
+    .send-btn {
+      width: 52px;
+      height: 52px;
+      background: var(--ink);
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { background: var(--amber); }
+    .send-btn:active { transform: scale(0.96); }
+    .send-btn svg { width: 20px; height: 20px; fill: var(--cream); }
+
+    /* ── Suggestion chips ───────────────────────────────────── */
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .chip {
+      padding: 0.375rem 0.75rem;
+      background: transparent;
+      border: 1px solid var(--cream-dark);
+      border-radius: 20px;
+      font-family: 'Lora', serif;
+      font-size: 0.775rem;
+      font-style: italic;
+      color: var(--ink-light);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background: var(--amber-pale);
+      border-color: var(--amber);
+      color: var(--ink);
+    }
+
+    /* ── Books panel ─────────────────────────────────────────── */
+    .books-panel {
+      padding-left: 2.5rem;
+    }
+
+    .books-panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--ink-light);
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+
+    .books-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .book-card {
+      background: var(--paper);
+      border: 1px solid var(--cream-dark);
+      padding: 1rem 1.125rem;
+      border-radius: 2px;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: slideIn 0.4s ease both;
+      overflow: hidden;
+    }
+
+    .book-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--sage);
+    }
+
+    .book-card:hover {
+      transform: translateX(3px);
+      box-shadow: -4px 4px 16px var(--shadow);
+    }
+
+    .book-card .relevance {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.875rem;
+      font-size: 0.7rem;
+      color: var(--sage);
+      font-style: italic;
+    }
+
+    .book-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 0.4rem;
+      padding-right: 2rem;
+    }
+
+    .book-card .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .tag {
+      padding: 0.15rem 0.5rem;
+      background: var(--amber-pale);
+      font-size: 0.68rem;
+      color: var(--ink-light);
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .book-card a {
+      font-size: 0.775rem;
+      color: var(--amber);
+      text-decoration: none;
+      font-style: italic;
+      transition: color 0.2s;
+    }
+
+    .book-card a:hover { color: var(--rust); }
+
+    .empty-books {
+      color: var(--ink-light);
+      font-style: italic;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 3rem;
+      line-height: 1.8;
+    }
+
+    /* ── Filters badge ───────────────────────────────────────── */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-badge {
+      padding: 0.2rem 0.6rem;
+      background: var(--ink);
+      color: var(--amber);
+      font-size: 0.68rem;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Animations ─────────────────────────────────────────── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+      40%           { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* ── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      header { padding: 1.5rem; }
+      .app {
+        grid-template-columns: 1fr;
+        padding: 1.25rem 1.5rem 2rem;
+      }
+      .chat-panel {
+        padding-right: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--cream-dark);
+        padding-bottom: 2rem;
+      }
+      .books-panel {
+        padding-left: 0;
+        padding-top: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 2v16h14V4H4zm2 3h10v2H6V7zm0 4h10v2H6v-2zm0 4h6v2H6v-2z"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Unleash The You</h1>
+      <p>Your personal book recommendation guide</p>
+    </div>
+  </header>
+
+  <div class="app">
+
+    <!-- Chat Panel -->
+    <div class="chat-panel">
+      <div class="chat-messages" id="messages">
+        <div class="message bot">
+          <div class="avatar bot">U</div>
+          <div class="bubble">
+            Welcome! I'm your personal book guide for <em>unleashtheyou.com</em>.<br><br>
+            Tell me what you're looking for — a topic, a feeling, a goal — and I'll find the right books for you.
+          </div>
+        </div>
+      </div>
+
+      <div class="suggestions" id="suggestions">
+        <button class="chip" onclick="useChip(this)">Books on leadership</button>
+        <button class="chip" onclick="useChip(this)">Improve my mindset</button>
+        <button class="chip" onclick="useChip(this)">Entrepreneurship reads</button>
+        <button class="chip" onclick="useChip(this)">Career growth</button>
+        <button class="chip" onclick="useChip(this)">Daily habits & productivity</button>
+      </div>
+
+      <div class="input-row">
+        <div class="input-wrap">
+          <textarea
+            id="queryInput"
+            rows="1"
+            placeholder="Ask for a book recommendation…"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"
+          ></textarea>
+        </div>
+        <button class="send-btn" onclick="sendQuery()" title="Send">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 21l21-9L2 3v7l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Books Panel -->
+    <div class="books-panel">
+      <h2>Recommended Books</h2>
+      <div id="filtersBar" class="filters-bar"></div>
+      <div class="books-list" id="booksList">
+        <p class="empty-books">
+          Your book recommendations<br>will appear here.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:8000';
+
+    // ── Auto-resize textarea ────────────────────────────────
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+    }
+
+    // ── Handle Enter key ────────────────────────────────────
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendQuery();
+      }
+    }
+
+    // ── Use suggestion chip ─────────────────────────────────
+    function useChip(btn) {
+      const input = document.getElementById('queryInput');
+      input.value = btn.textContent;
+      autoResize(input);
+      sendQuery();
+    }
+
+    // ── Append a message bubble ─────────────────────────────
+    function appendMessage(text, role) {
+      const messages = document.getElementById('messages');
+
+      const msg = document.createElement('div');
+      msg.className = `message ${role}`;
+
+      const avatar = document.createElement('div');
+      avatar.className = `avatar ${role === 'user' ? 'user-avatar' : 'bot'}`;
+      avatar.textContent = role === 'user' ? 'You' : 'U';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = formatText(text);
+
+      msg.appendChild(avatar);
+      msg.appendChild(bubble);
+      messages.appendChild(msg);
+      messages.scrollTop = messages.scrollHeight;
+      return msg;
+    }
+
+    // ── Show typing indicator ───────────────────────────────
+    function showTyping() {
+      const messages = document.getElementById('messages');
+      const wrap = document.createElement('div');
+      wrap.className = 'message bot';
+      wrap.id = 'typing-indicator';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar bot';
+      avatar.textContent = 'U';
+
+      const indicator = document.createElement('div');
+      indicator.className = 'typing';
+      indicator.innerHTML = '<span></span><span></span><span></span>';
+
+      wrap.appendChild(avatar);
+      wrap.appendChild(indicator);
+      messages.appendChild(wrap);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById('typing-indicator');
+      if (el) el.remove();
+    }
+
+    // ── Render book cards ───────────────────────────────────
+    function renderBooks(books, filters) {
+      const list = document.getElementById('booksList');
+      const filtersBar = document.getElementById('filtersBar');
+
+      // Filters
+      filtersBar.innerHTML = '';
+      if (filters && filters.length > 0) {
+        filters.forEach(f => {
+          const badge = document.createElement('span');
+          badge.className = 'filter-badge';
+          badge.textContent = f;
+          filtersBar.appendChild(badge);
+        });
+      }
+
+      // Books
+      list.innerHTML = '';
+      if (!books || books.length === 0) {
+        list.innerHTML = '<p class="empty-books">No books found for this query.<br>Try rephrasing your question.</p>';
+        return;
+      }
+
+      books.forEach((book, i) => {
+        const card = document.createElement('div');
+        card.className = 'book-card';
+        card.style.animationDelay = `${i * 0.08}s`;
+
+        const relevance = book.distance !== null
+          ? `${Math.round((1 - book.distance) * 100)}% match`
+          : '';
+
+        const tagsHtml = (book.tags || [])
+          .map(t => `<span class="tag">${t}</span>`)
+          .join('');
+
+        card.innerHTML = `
+          ${relevance ? `<span class="relevance">${relevance}</span>` : ''}
+          <h3>${escapeHtml(book.title)}</h3>
+          <div class="tags">${tagsHtml}</div>
+          <a href="${escapeHtml(book.url)}" target="_blank" rel="noopener">Read full summary →</a>
+        `;
+
+        list.appendChild(card);
+      });
+    }
+
+    // ── Send query ──────────────────────────────────────────
+    async function sendQuery() {
+      const input = document.getElementById('queryInput');
+      const query = input.value.trim();
+      if (!query) return;
+
+      // Clear input
+      input.value = '';
+      input.style.height = 'auto';
+
+      // Hide chips after first use
+      document.getElementById('suggestions').style.display = 'none';
+
+      // Show user message
+      appendMessage(query, 'user');
+      showTyping();
+
+      try {
+        const res = await fetch(`${API_BASE}/query`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }),
+        });
+
+        hideTyping();
+
+        if (!res.ok) {
+          const err = await res.json();
+          appendMessage(`Error: ${err.detail || 'Something went wrong.'}`, 'error');
+          return;
+        }
+
+        const data = await res.json();
+
+        // Show answer
+        appendMessage(data.answer, 'bot');
+
+        // Render books panel
+        if (data.is_book_query) {
+          renderBooks(data.books, data.filters_applied);
+        }
+
+      } catch (err) {
+        hideTyping();
+        appendMessage(
+          'Could not reach the API. Make sure the FastAPI server is running on port 8000.',
+          'error'
+        );
+      }
+    }
+
+    // ── Helpers ─────────────────────────────────────────────
+    function formatText(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+
+</body>
+</html>
